@@ -1,11 +1,31 @@
 @import "tailwindcss";
 
-body { background: #fff; color: #1f2937; }
-main { max-width: 800px; margin: 0 auto; padding: 16px; }
-h1 { font-size: 22px; font-weight: 700; }
-h2 { font-size: 17px; font-weight: 600; margin: 20px 0 8px; }
-input, select { border: 1px solid #9ca3af; border-radius: 4px; padding: 6px; max-width: 100%; }
-button { background: #1d4ed8; color: #fff; border-radius: 4px; padding: 6px 14px; margin: 4px 4px 4px 0; }
-button:disabled { background: #9ca3af; }
-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
-th, td { border: 1px solid #d1d5db; padding: 6px; text-align: left; }
+body { background: #f2f4f7; color: #1f2933; font-family: system-ui, sans-serif; }
+.topbar { background: #14324a; color: #fff; border-bottom: 4px solid #c8962e; }
+.topbar div { max-width: 920px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.topbar strong { font: 700 22px Georgia, serif; display: block; }
+.topbar span { font-size: 13px; color: #cbd5e1; }
+.topbar button { background: transparent; border: 1px solid #cbd5e1; margin: 0; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font: 700 26px Georgia, serif; color: #14324a; margin-bottom: 16px; }
+h2 { font: 700 18px Georgia, serif; color: #14324a; margin-bottom: 10px; }
+.card, main form { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+.login { max-width: 420px; padding-top: 56px; }
+.login form { max-width: none; gap: 12px; border-top: 4px solid #14324a; }
+input, select { background: #fff; border: 1px solid #c3cbd5; border-radius: 6px; padding: 8px 10px; max-width: 100%; }
+input:focus, select:focus { outline: 2px solid #c8962e; }
+input:disabled { background: #eef1f4; }
+button { background: #14324a; color: #fff; border-radius: 6px; padding: 8px 18px; margin: 4px 6px 4px 0; font-weight: 600; cursor: pointer; }
+button:disabled { background: #9aa5b1; cursor: default; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; background: #fff; }
+th { background: #14324a; color: #fff; font-weight: 600; }
+th, td { border: 1px solid #dde2e8; padding: 8px 10px; text-align: left; }
+tbody tr:nth-child(even) { background: #f7f9fb; }
+.sign { display: flex; justify-content: space-between; margin-top: 56px; }
+.sign span { border-top: 1px solid #1f2933; padding: 4px 16px 0; }
+
+@media print {
+  body { background: #fff; }
+  .card { border: none; padding: 0; }
+  * { print-color-adjust: exact; }
+}

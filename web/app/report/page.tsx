@@ -19,7 +19,7 @@ export default function Report() {
     <main>
       <button className="print:hidden" onClick={() => window.print()}>Print</button>
       {results.map((r) => (
-        <section key={r.id} className="mb-8 break-after-page overflow-x-auto">
+        <section key={r.id} className="card break-after-page overflow-x-auto">
           <h1>Report card: {r.exam.name}</h1>
           <p>{r.student.name}, {r.exam.class.name}, Roll {r.student.roll}</p>
           <table>
@@ -34,6 +34,7 @@ export default function Report() {
           <p>GPA: {r.gpa}</p>
           <p>Result: {r.passed ? 'Passed' : 'Failed'}</p>
           <p>Position: {r.position ?? 'None'}</p>
+          <div className="sign"><span>Class teacher</span><span>Head teacher</span></div>
         </section>
       ))}
     </main>

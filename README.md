@@ -58,6 +58,5 @@ Tests: `cd api && npm test`
 
 - Edit and delete for classes, students and subjects (only add and list).
 - CSV import (bonus).
-- Logout button.
 - The token is kept in localStorage; an httpOnly cookie would be safer.
 - Login has no rate limit.

@@ -24,8 +24,8 @@ export default function Login() {
   }
 
   return (
-    <main>
-      <h1>School exam results</h1>
+    <main className="login">
+      <h1 className="text-center">Sign in to your account</h1>
       <form onSubmit={login} className="mt-4 flex max-w-xs flex-col gap-2">
         <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />

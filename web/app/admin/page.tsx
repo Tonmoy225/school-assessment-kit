@@ -93,7 +93,8 @@ export default function Admin() {
 
   return (
     <main>
-      <h1>Admin</h1>
+      <h1>Admin dashboard</h1>
+      <section className="card">
       <h2>Publish results</h2>
       <select value={examId} onChange={(e) => openExam(e.target.value)}>
         <option value="">Select exam</option>
@@ -110,10 +111,19 @@ export default function Admin() {
       ))}
       {list && (
         <>
-          <p>Students: {list.students.map((s: any) => `${s.roll}. ${s.name}`).join(', ') || 'none'}</p>
-          <p>Subjects: {list.subjects.map((s: any) => `${s.name} (${s.passMarks}/${s.fullMarks})`).join(', ') || 'none'}</p>
+          <div className="overflow-x-auto">
+            <table>
+              <thead><tr><th>Roll</th><th>Student</th></tr></thead>
+              <tbody>{list.students.map((s: any) => <tr key={s.id}><td>{s.roll}</td><td>{s.name}</td></tr>)}</tbody>
+            </table>
+            <table>
+              <thead><tr><th>Subject</th><th>Full marks</th><th>Pass marks</th></tr></thead>
+              <tbody>{list.subjects.map((s: any) => <tr key={s.id}><td>{s.name}</td><td>{s.fullMarks}</td><td>{s.passMarks}</td></tr>)}</tbody>
+            </table>
+          </div>
         </>
       )}
+      </section>
       <AddForm title="Add class" path="/classes" fields={[name]} onDone={load} />
       <AddForm title="Add teacher" path="/teachers" fields={[name, ...login]} onDone={load} />
       <AddForm title="Add student" path="/students" onDone={() => openExam(examId)}
