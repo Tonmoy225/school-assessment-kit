@@ -3,6 +3,11 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const roles: Record<string, string> = { ADMIN: 'Admin', TEACHER: 'Teacher', STUDENT: 'Student' };
+const menus: Record<string, string[][]> = {
+  Admin: [['/admin', 'Dashboard'], ['/admin/manage', 'Manage records']],
+  Teacher: [['/teacher', 'Marks entry']],
+  Student: [['/report', 'My result']],
+};
 
 export default function Header() {
   const path = usePathname();
@@ -25,17 +30,20 @@ export default function Header() {
   }
 
   return (
-    <header className="topbar">
+    <header className="topbar print:static">
       <div>
-        <p>
-          <strong>Sunrise Model School</strong>
-          <span>Examination and result portal</span>
-        </p>
+        <strong>Sunrise Model School</strong>
         {path !== '/' && (
-          <p className="flex items-center gap-3 print:hidden">
-            {role && <b>{role}</b>}
-            <button onClick={logout}>Log out</button>
-          </p>
+          <>
+            <nav className="print:hidden">
+              {menus[role]?.map(([href, label]) => (
+                <a key={href} href={href} className={path === href ? 'active' : ''}>{label}</a>
+              ))}
+            </nav>
+            <p className="print:hidden">
+              {role} / <button onClick={logout}>Sign out</button>
+            </p>
+          </>
         )}
       </div>
     </header>

@@ -10,6 +10,7 @@ export default function Teacher() {
   const [path, setPath] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [sheet, setSheet] = useState<any>(null);
+  const [saved, setSaved] = useState<any[]>([]);
   const [message, setMessage] = useState('');
   const close = useCallback(() => setMessage(''), []);
 
@@ -24,7 +25,9 @@ export default function Teacher() {
     setMessage(value ? 'Loading...' : '');
     if (!value) return;
     try {
-      setSheet(await api(value));
+      const data = await api(value);
+      setSheet(data);
+      setSaved(data.rows);
       setMessage('');
     } catch (e) {
       setMessage((e as Error).message);
@@ -53,15 +56,53 @@ export default function Teacher() {
     if (bad) return setMessage(`${bad.name}: marks must be between 0 and ${sheet.fullMarks}`);
     const marks = sheet.rows.map((r: any) => ({ studentId: r.studentId, score: r.absent ? null : r.score, absent: r.absent }));
     try {
-      setMessage((await api(path, 'PUT', { marks, submit })).message);
+      const res = await api(path, 'PUT', { marks, submit });
+      setSaved(sheet.rows);
+      setMessage(res.message);
     } catch (e) {
       setMessage((e as Error).message);
     }
   }
 
+  // Row ta server-e save ache kina
+  function status(r: any) {
+    if (!r.absent && r.score === null) return 'Missing';
+    const old = saved.find((x) => x.studentId === r.studentId);
+    return old && old.score === r.score && old.absent === r.absent ? 'Saved' : 'Unsaved';
+  }
+
+  // Enter chaple porer student-er ghor
+  function next(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== 'Enter') return;
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('input[type=number]:not(:disabled)')];
+    inputs[inputs.indexOf(e.currentTarget) + 1]?.focus();
+  }
+
+  let title = 'Marks entry';
+  let info = 'Select a subject and exam';
+  for (const s of subjects ?? []) {
+    for (const x of s.class.exams) {
+      if (path !== `/exams/${x.id}/subjects/${s.id}/marks`) continue;
+      title = `${s.name} · ${s.class.name}`;
+      info = `${x.name} / Full marks ${s.fullMarks} / Pass marks ${s.passMarks}`;
+    }
+  }
+  const done = sheet ? sheet.rows.filter((r: any) => status(r) === 'Saved').length : 0;
+
   return (
     <main>
-      <h1>Marks entry</h1>
+      <div className="pagehead">
+        <div>
+          <h1>{title}</h1>
+          <p className="muted">{info}</p>
+        </div>
+        {sheet && sheet.rows.length > 0 && (
+          <div>
+            <button className="light" disabled={sheet.published} onClick={() => save(false)}>Save draft</button>
+            <button className="primary" disabled={sheet.published} onClick={() => save(true)}>Submit</button>
+          </div>
+        )}
+      </div>
       {subjects?.length === 0 && <p>No subject is assigned to you.</p>}
       <select value={path} onChange={(e) => open(e.target.value)}>
         <option value="">{subjects ? 'Select subject and exam' : 'Loading...'}</option>
@@ -76,8 +117,10 @@ export default function Teacher() {
       {sheet && sheet.rows.length > 0 && (
         <>
           {sheet.published && <p>Published. Marks are locked.</p>}
-          <p className="mt-3">{sheet.rows.filter((r: any) => r.absent || r.score !== null).length} of {sheet.rows.length} students entered</p>
-          <progress max={sheet.rows.length} value={sheet.rows.filter((r: any) => r.absent || r.score !== null).length} />
+          <div className="progress">
+            <b>{done} of {sheet.rows.length} entries saved</b>
+            <progress max={sheet.rows.length} value={done} />
+          </div>
           {!sheet.published && (
             <div className="card mt-3">
               <label>Import CSV (roll,marks or A) <input type="file" accept=".csv" onChange={importCsv} /></label>
@@ -86,8 +129,9 @@ export default function Teacher() {
               )}
             </div>
           )}
+          <div className="overflow-x-auto">
           <table>
-            <thead><tr><th>Roll</th><th>Name</th><th>Marks / {sheet.fullMarks}</th><th>Absent</th></tr></thead>
+            <thead><tr><th>Roll</th><th>Name</th><th>Marks / {sheet.fullMarks}</th><th>Absent</th><th>Status</th></tr></thead>
             <tbody>
               {sheet.rows.map((r: any, i: number) => (
                 <tr key={r.studentId}>
@@ -95,18 +139,18 @@ export default function Teacher() {
                   <td>{r.name}</td>
                   <td>
                     <input type="number" min={0} max={sheet.fullMarks} className="w-20" disabled={r.absent || sheet.published}
-                      value={r.score ?? ''} onChange={(e) => change(i, { score: e.target.value === '' ? null : Number(e.target.value) })} />
+                      value={r.score ?? ''} placeholder={r.absent ? '—' : 'Enter'} onKeyDown={next} onChange={(e) => change(i, { score: e.target.value === '' ? null : Number(e.target.value) })} />
                   </td>
                   <td>
                     <input type="checkbox" checked={r.absent} disabled={sheet.published}
                       onChange={(e) => change(i, { absent: e.target.checked, score: null })} />
                   </td>
+                  <td className={status(r)}>{status(r)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <button disabled={sheet.published} onClick={() => save(false)}>Save draft</button>
-          <button disabled={sheet.published} onClick={() => save(true)}>Submit marks</button>
+          </div>
         </>
       )}
     </main>

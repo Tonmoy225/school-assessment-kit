@@ -38,3 +38,29 @@ tbody tr:nth-child(even) { background: #f7f9fb; }
 .toast.ok { background: #1f7a4d; }
 .toast.error { background: #b42318; }
 progress { width: 100%; height: 10px; accent-color: #1f7a4d; }
+
+/* Ledgerline theme */
+body { background: #f3f6fd; }
+.topbar { background: #1d3358; border: none; }
+.topbar div { justify-content: flex-start; flex-wrap: wrap; gap: 8px 32px; }
+.topbar strong { font: 700 19px system-ui, sans-serif; }
+.topbar nav { display: flex; gap: 22px; }
+.topbar nav a { color: #b8c4da; font-weight: 600; }
+.topbar nav a.active { color: #fff; }
+.topbar p { margin-left: auto; font-size: 14px; }
+.topbar button { border: none; padding: 0; text-decoration: underline; }
+h1, h2 { font-family: system-ui, sans-serif; color: #1d3358; }
+button { background: #3058aa; }
+.pagehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.pagehead h1 { margin: 0; }
+.muted { color: #64748b; font-size: 14px; }
+button.light { background: #dbe6fa; color: #1d3358; }
+button.light:disabled, button.primary:disabled { opacity: .5; }
+.progress { display: flex; align-items: center; gap: 16px; margin: 14px 0; font-size: 14px; }
+.progress progress { max-width: 180px; accent-color: #3058aa; }
+th { background: #f5f7fb; color: #1d3358; font-size: 13px; }
+th, td { border-width: 0 0 1px; padding: 9px 12px; }
+tbody tr:nth-child(even) { background: transparent; }
+td.Saved { color: #1f7a4d; font-weight: 600; }
+td.Missing { color: #b45309; font-weight: 600; }
+td.Unsaved { color: #3058aa; font-weight: 600; }
