@@ -94,6 +94,7 @@ export default function Admin() {
   return (
     <main>
       <h1>Admin dashboard</h1>
+      <p className="mb-3"><a className="underline" href="/admin/manage">Edit or delete classes, students and subjects</a></p>
       <section className="card">
       <h2>Publish results</h2>
       <select value={examId} onChange={(e) => openExam(e.target.value)}>

@@ -2,13 +2,13 @@ import {
   BadRequestException, Body, ConflictException, Controller, Get,
   ParseIntPipe, Post, Query,
 } from '@nestjs/common';
-import { IsEmail, IsInt, IsNotEmpty, Min, MinLength } from 'class-validator';
+import { IsEmail, IsInt, IsNotEmpty, IsString, Min, MinLength } from 'class-validator';
 import * as bcrypt from 'bcryptjs';
 import { db } from './db';
 import { Roles } from './auth';
 
 export class NameDto {
-  @IsNotEmpty() name: string;
+  @IsString() @IsNotEmpty() name: string;
 }
 export class TeacherDto extends NameDto {
   @IsEmail() email: string;
@@ -29,7 +29,7 @@ export class ExamDto extends NameDto {
 }
 
 // Database error ke porishkar message banay
-async function save<T>(query: Promise<T>): Promise<T> {
+export async function save<T>(query: Promise<T>): Promise<T> {
   try {
     return await query;
   } catch (e: any) {

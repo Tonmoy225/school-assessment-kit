@@ -56,7 +56,7 @@ Tests: `cd api && npm test`
 
 ## Not finished
 
-- Edit and delete for classes, students and subjects (only add and list).
+- Teacher accounts and exams cannot be edited or deleted.
 - CSV import (bonus).
 - The token is kept in localStorage; an httpOnly cookie would be safer.
 - Login has no rate limit.

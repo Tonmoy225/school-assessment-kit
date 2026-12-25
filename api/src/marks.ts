@@ -23,7 +23,7 @@ export class SaveMarksDto {
 }
 
 // Save ar publish eksathe hole jeno gondogol na hoy
-async function transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
+export async function transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
   try {
     return await db.$transaction(work, { isolationLevel: 'Serializable', timeout: 20000 });
   } catch (e: any) {
