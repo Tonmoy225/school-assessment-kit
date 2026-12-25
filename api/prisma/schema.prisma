@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role
+  subjects     Subject[]
+  student      Student?
+}
+
+model SchoolClass {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  students Student[]
+  subjects Subject[]
+  exams    Exam[]
+}
+
+model Student {
+  id      Int         @id @default(autoincrement())
+  roll    Int
+  name    String
+  classId Int
+  class   SchoolClass @relation(fields: [classId], references: [id])
+  userId  Int?        @unique
+  user    User?       @relation(fields: [userId], references: [id])
+  marks   Mark[]
+  results Result[]
+
+  @@unique([classId, roll])
+}
+
+model Subject {
+  id        Int         @id @default(autoincrement())
+  name      String
+  fullMarks Int
+  passMarks Int
+  classId   Int
+  class     SchoolClass @relation(fields: [classId], references: [id])
+  teacherId Int
+  teacher   User        @relation(fields: [teacherId], references: [id])
+  marks     Mark[]
+
+  @@unique([classId, name])
+}
+
+model Exam {
+  id        Int         @id @default(autoincrement())
+  name      String
+  classId   Int
+  class     SchoolClass @relation(fields: [classId], references: [id])
+  published Boolean     @default(false)
+  marks     Mark[]
+  results   Result[]
+}
+
+model Mark {
+  id        Int     @id @default(autoincrement())
+  examId    Int
+  exam      Exam    @relation(fields: [examId], references: [id])
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id])
+  subjectId Int
+  subject   Subject @relation(fields: [subjectId], references: [id])
+  score     Int?
+  absent    Boolean @default(false)
+  submitted Boolean @default(false)
+
+  @@unique([examId, studentId, subjectId])
+}
+
+// Publish korar somoy snapshot save hoy, tai pore result bodlay na
+model Result {
+  id         Int     @id @default(autoincrement())
+  examId     Int
+  exam       Exam    @relation(fields: [examId], references: [id])
+  studentId  Int
+  student    Student @relation(fields: [studentId], references: [id])
+  total      Int
+  percentage Float
+  gpa        Float
+  passed     Boolean
+  position   Int?
+  subjects   Json
+
+  @@unique([examId, studentId])
+}
