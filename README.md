@@ -1,7 +1,7 @@
 # School Exam and Result System
 
-- Live demo:https://school-assessment-kit.vercel.app/
-- API:https://school-assessment-kit.onrender.com
+- Live demo: https://school-assessment-kit.vercel.app/
+- API: https://school-assessment-kit.onrender.com
 
 The API runs on a free plan, so the first request after a quiet period can take about a minute.
 
@@ -13,8 +13,6 @@ The API runs on a free plan, so the first request after a quiet period can take 
 | Teacher (Bangla, English) | teacher1@school.test |
 | Teacher (Math) | teacher2@school.test |
 | Student | student1@school.test |
-| Teacher(CSE) | itonmoy92@gmail.com |
-| Student | tonystark@gmail.com |
 
 ## Setup
 
