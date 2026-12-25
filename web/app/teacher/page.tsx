@@ -1,13 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib';
+import Toast from '../Toast';
 
 export default function Teacher() {
   const [subjects, setSubjects] = useState<any[] | null>(null);
   const [path, setPath] = useState('');
   const [sheet, setSheet] = useState<any>(null);
   const [message, setMessage] = useState('');
+  const close = useCallback(() => setMessage(''), []);
 
   useEffect(() => {
     api('/my-subjects').then(setSubjects).catch((e) => setMessage(e.message));
@@ -54,11 +56,13 @@ export default function Teacher() {
           </option>
         )))}
       </select>
-      <p className="my-2 text-blue-700">{message}</p>
+      {message === 'Loading...' ? <p>{message}</p> : <Toast message={message} onClose={close} />}
       {sheet && sheet.rows.length === 0 && <p>No students in this class.</p>}
       {sheet && sheet.rows.length > 0 && (
         <>
           {sheet.published && <p>Published. Marks are locked.</p>}
+          <p className="mt-3">{sheet.rows.filter((r: any) => r.absent || r.score !== null).length} of {sheet.rows.length} students entered</p>
+          <progress max={sheet.rows.length} value={sheet.rows.filter((r: any) => r.absent || r.score !== null).length} />
           <table>
             <thead><tr><th>Roll</th><th>Name</th><th>Marks / {sheet.fullMarks}</th><th>Absent</th></tr></thead>
             <tbody>

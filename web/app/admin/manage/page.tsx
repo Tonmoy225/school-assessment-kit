@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib';
+import Toast from '../../Toast';
 
 type Column = { key: string; label: string; number?: boolean; options?: any[] };
 
@@ -51,6 +52,7 @@ export default function Manage() {
   const [classId, setClassId] = useState('');
   const [message, setMessage] = useState('');
   const [version, setVersion] = useState(0);
+  const close = useCallback(() => setMessage(''), []);
   const reload = () => setVersion((v) => v + 1);
 
   useEffect(() => {
@@ -86,8 +88,7 @@ export default function Manage() {
   return (
     <main>
       <h1>Manage records</h1>
-      <p><a className="underline" href="/admin">Back to dashboard</a></p>
-      <p className="my-2 text-blue-700">{message}</p>
+      <Toast message={message} onClose={close} />
       {table('Classes', '/classes', [name], data.classes)}
       <select aria-label="Class" className="mb-4" value={data.id} onChange={(e) => { setClassId(e.target.value); setMessage(''); }}>
         <option value="">Select a class to see students and subjects</option>

@@ -2,11 +2,13 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib';
+import Toast from '../Toast';
 
 type Field = { name: string; label: string; type?: string; options?: any[] };
 
 function AddForm({ title, path, fields, onDone }: { title: string; path: string; fields: Field[]; onDone: () => void }) {
   const [message, setMessage] = useState('');
+  const close = useCallback(() => setMessage(''), []);
   async function add(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -38,7 +40,7 @@ function AddForm({ title, path, fields, onDone }: { title: string; path: string;
         ))}
         <button>Add</button>
       </div>
-      <p>{message}</p>
+      <Toast message={message} onClose={close} />
     </form>
   );
 }
@@ -50,6 +52,7 @@ export default function Admin() {
   const [list, setList] = useState<any>(null);
   const [message, setMessage] = useState('');
 
+  const close = useCallback(() => setMessage(''), []);
   const load = useCallback(() => {
     Promise.all([api('/classes'), api('/teachers'), api('/exams')])
       .then(([classes, teachers, exams]) => setData({ classes, teachers, exams }))
@@ -94,18 +97,23 @@ export default function Admin() {
   return (
     <main>
       <h1>Admin dashboard</h1>
-      <p className="mb-3"><a className="underline" href="/admin/manage">Edit or delete classes, students and subjects</a></p>
       <section className="card">
       <h2>Publish results</h2>
       <select value={examId} onChange={(e) => openExam(e.target.value)}>
         <option value="">Select exam</option>
         {data.exams.map((x: any) => <option key={x.id} value={x.id}>{x.name}, {x.class.name}</option>)}
       </select>
-      <p className="text-blue-700">{message}</p>
+      <Toast message={message} onClose={close} />
       {status && (status.published ? (
         <a className="underline" href={`/report?examId=${examId}`}>View report cards</a>
       ) : (
         <>
+          {list && list.subjects.length > 0 && (
+            <>
+              <p className="mt-3">{list.subjects.length - status.missing.length} of {list.subjects.length} subjects submitted</p>
+              <progress max={list.subjects.length} value={list.subjects.length - status.missing.length} />
+            </>
+          )}
           <p>{status.missing.length ? `Missing marks: ${status.missing.join(', ')}` : 'All marks submitted.'}</p>
           <button disabled={status.missing.length > 0} onClick={publish}>Publish</button>
         </>
