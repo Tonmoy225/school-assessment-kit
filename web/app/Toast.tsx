@@ -12,7 +12,7 @@ export default function Toast({ message, onClose }: { message: string; onClose: 
 
   if (!message) return null;
   return (
-    <div role="status" className={`toast ${success.includes(message) ? 'ok' : 'error'}`} onClick={onClose}>
+    <div role="status" className={`toast ${success.includes(message) || message.includes('rows filled') ? 'ok' : 'error'}`} onClick={onClose}>
       {message}
     </div>
   );

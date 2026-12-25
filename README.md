@@ -56,9 +56,12 @@ Tests: `cd api && npm test`
 - Only submitted marks count. Saving a draft again makes that subject missing until resubmitted.
 - Saving marks and publishing use serializable transactions.
 
+## CSV import (bonus)
+
+On the marks page, upload a file with `roll,marks` columns (`A` for absent). Errors are listed row by row and nothing is imported until the file is clean.
+
 ## Not finished
 
 - Teacher accounts and exams cannot be edited or deleted.
-- CSV import (bonus).
 - The token is kept in localStorage; an httpOnly cookie would be safer.
 - Login has no rate limit.
