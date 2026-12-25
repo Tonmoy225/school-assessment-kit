@@ -1,7 +1,7 @@
 # School Exam and Result System
 
-- Live demo: <VERCEL_URL>
-- API: <RENDER_URL>
+- Live demo:https://school-assessment-kit.vercel.app/
+- API:https://school-assessment-kit.onrender.com
 
 The API runs on a free plan, so the first request after a quiet period can take about a minute.
 
