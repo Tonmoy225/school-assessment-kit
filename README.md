@@ -1,0 +1,63 @@
+# School Exam and Result System
+
+- Live demo: <VERCEL_URL>
+- API: <RENDER_URL>
+
+The API runs on a free plan, so the first request after a quiet period can take about a minute.
+
+## Test logins (password: `Pass1234`)
+
+| Role | Email |
+|---|---|
+| Admin | admin@school.test |
+| Teacher (Bangla, English) | teacher1@school.test |
+| Teacher (Math) | teacher2@school.test |
+| Student | student1@school.test |
+
+## Setup
+
+Node.js and a PostgreSQL database are needed.
+
+`api/.env`:
+
+    DATABASE_URL="postgresql://..."
+    JWT_SECRET="a-long-random-string"
+
+Run the API (port 4000):
+
+    cd api
+    npm install
+    npx prisma migrate deploy
+    npx ts-node src/seed.ts
+    npm run start:dev
+
+Run the web app (port 3000):
+
+    cd web
+    npm install
+    npm run dev
+
+Tests: `cd api && npm test`
+
+## Database design
+
+- `User`: login and role (admin, teacher, student).
+- `SchoolClass`, `Student`, `Subject`: each subject has full marks, pass marks and one teacher.
+- `Exam`, `Mark`: one mark per exam, student and subject (unique constraint).
+- `Result`: snapshot saved at publish time, so later setup changes do not alter published results.
+
+## Main decisions
+
+- A global guard protects every route; only login is public.
+- Grading rules are pure functions, so they are easy to test.
+- A student fails a subject when absent, below pass marks, or below 33%.
+- Only submitted marks count. Saving a draft again makes that subject missing until resubmitted.
+- Saving marks and publishing use serializable transactions.
+
+## Not finished
+
+- Edit and delete for classes, students and subjects (only add and list).
+- CSV import (bonus).
+- Logout button.
+- The token is kept in localStorage; an httpOnly cookie would be safer.
+- Login has no rate limit.

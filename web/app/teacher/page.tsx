@@ -1,0 +1,87 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client';
+import { useEffect, useState } from 'react';
+import { api } from '../lib';
+
+export default function Teacher() {
+  const [subjects, setSubjects] = useState<any[] | null>(null);
+  const [path, setPath] = useState('');
+  const [sheet, setSheet] = useState<any>(null);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    api('/my-subjects').then(setSubjects).catch((e) => setMessage(e.message));
+  }, []);
+
+  async function open(value: string) {
+    setPath(value);
+    setSheet(null);
+    setMessage(value ? 'Loading...' : '');
+    if (!value) return;
+    try {
+      setSheet(await api(value));
+      setMessage('');
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  }
+
+  function change(i: number, patch: object) {
+    setSheet({ ...sheet, rows: sheet.rows.map((r: any, x: number) => (x === i ? { ...r, ...patch } : r)) });
+  }
+
+  async function save(submit: boolean) {
+    const bad = sheet.rows.find((r: any) => !r.absent && r.score !== null &&
+      (!Number.isInteger(r.score) || r.score < 0 || r.score > sheet.fullMarks));
+    if (bad) return setMessage(`${bad.name}: marks must be between 0 and ${sheet.fullMarks}`);
+    const marks = sheet.rows.map((r: any) => ({ studentId: r.studentId, score: r.absent ? null : r.score, absent: r.absent }));
+    try {
+      setMessage((await api(path, 'PUT', { marks, submit })).message);
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  }
+
+  return (
+    <main>
+      <h1>Marks entry</h1>
+      {subjects?.length === 0 && <p>No subject is assigned to you.</p>}
+      <select value={path} onChange={(e) => open(e.target.value)}>
+        <option value="">{subjects ? 'Select subject and exam' : 'Loading...'}</option>
+        {subjects?.map((s) => s.class.exams.map((x: any) => (
+          <option key={`${x.id}-${s.id}`} value={`/exams/${x.id}/subjects/${s.id}/marks`}>
+            {s.name}, {s.class.name}, {x.name}
+          </option>
+        )))}
+      </select>
+      <p className="my-2 text-blue-700">{message}</p>
+      {sheet && sheet.rows.length === 0 && <p>No students in this class.</p>}
+      {sheet && sheet.rows.length > 0 && (
+        <>
+          {sheet.published && <p>Published. Marks are locked.</p>}
+          <table>
+            <thead><tr><th>Roll</th><th>Name</th><th>Marks / {sheet.fullMarks}</th><th>Absent</th></tr></thead>
+            <tbody>
+              {sheet.rows.map((r: any, i: number) => (
+                <tr key={r.studentId}>
+                  <td>{r.roll}</td>
+                  <td>{r.name}</td>
+                  <td>
+                    <input type="number" min={0} max={sheet.fullMarks} className="w-20" disabled={r.absent || sheet.published}
+                      value={r.score ?? ''} onChange={(e) => change(i, { score: e.target.value === '' ? null : Number(e.target.value) })} />
+                  </td>
+                  <td>
+                    <input type="checkbox" checked={r.absent} disabled={sheet.published}
+                      onChange={(e) => change(i, { absent: e.target.checked, score: null })} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button disabled={sheet.published} onClick={() => save(false)}>Save draft</button>
+          <button disabled={sheet.published} onClick={() => save(true)}>Submit marks</button>
+        </>
+      )}
+    </main>
+  );
+}
